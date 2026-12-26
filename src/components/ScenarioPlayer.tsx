@@ -64,12 +64,20 @@ export function ScenarioPlayer({
     [scenario, runState.currentStepId],
   );
 
-  // Scroll transcript to latest bubble smoothly when step changes
+  // Scroll to top when entering intro, playing, or summary
   useEffect(() => {
-    if (phase === 'playing') {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    window.scrollTo(0, 0);
+  }, [phase]);
+
+  // Gently scroll down only when a new dialogue turn is added
+  useEffect(() => {
+    if (phase === 'playing' && runState.transcript.length > 1) {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: 'smooth',
+      });
     }
-  }, [runState.transcript.length, phase, showHint, builderFeedback, freeEval]);
+  }, [runState.transcript.length, phase]);
 
   // Clean up speech when leaving player
   useEffect(() => {

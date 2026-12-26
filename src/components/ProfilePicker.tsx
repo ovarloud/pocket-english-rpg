@@ -3,14 +3,18 @@ import { ACCENT_PALETTES, AVATARS } from '../data/avatars';
 import { getProfileTotals } from '../engine/storage';
 import type { AccentPaletteId, TwinProfile } from '../types/game';
 import { AvatarBadge } from './AvatarBadge';
-import { EditIcon, StarIcon } from './Icons';
+import { DownloadIcon, EditIcon, StarIcon } from './Icons';
 
 export function ProfilePicker({
   profiles,
+  isInstalled,
+  onOpenInstall,
   onSelectProfile,
   onUpdateProfile,
 }: {
   profiles: [TwinProfile, TwinProfile];
+  isInstalled: boolean;
+  onOpenInstall: () => void;
   onSelectProfile: (profileId: string) => void;
   onUpdateProfile: (
     profileId: string,
@@ -106,6 +110,18 @@ export function ProfilePicker({
           })}
         </div>
       </section>
+
+      {!isInstalled && (
+        <button
+          type="button"
+          id="picker-install-btn"
+          className="install-banner-btn"
+          onClick={onOpenInstall}
+        >
+          <DownloadIcon size={17} />
+          <span>Installer l’app sur mon téléphone</span>
+        </button>
+      )}
 
       <footer className="picker-footer">
         <p>Touche le crayon pour changer les prénoms, avatars ou couleurs.</p>

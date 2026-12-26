@@ -10,6 +10,8 @@ import { BadgeSymbolIcon, DownloadIcon, UploadIcon } from './Icons';
 export function ProfileSettingsView({
   profile,
   appData,
+  isInstalled,
+  onOpenInstall,
   onUpdateProfile,
   onImportData,
   onResetProfile,
@@ -18,6 +20,8 @@ export function ProfileSettingsView({
 }: {
   profile: TwinProfile;
   appData: AppData;
+  isInstalled: boolean;
+  onOpenInstall: () => void;
   onUpdateProfile: (
     profileId: string,
     patch: Partial<Pick<TwinProfile, 'name' | 'avatarId' | 'accent' | 'settings'>>,
@@ -251,6 +255,17 @@ export function ProfileSettingsView({
 
       <section className="panel-card">
         <h2 className="panel-title">Installer hors-ligne (iPhone &amp; Android)</h2>
+        {!isInstalled && (
+          <button
+            type="button"
+            id="settings-install-btn"
+            className="btn-primary full-width"
+            onClick={onOpenInstall}
+          >
+            <DownloadIcon size={16} />
+            Installer sur mon téléphone
+          </button>
+        )}
         <button
           type="button"
           className="btn-secondary full-width"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AvatarBadge } from './components/AvatarBadge';
 import { BottomNav, type NavTab } from './components/BottomNav';
 import { StarIcon } from './components/Icons';
+import { InstallModal } from './components/InstallModal';
 import { PhrasebookView } from './components/PhrasebookView';
 import { ProfilePicker } from './components/ProfilePicker';
 import { ProfileSettingsView } from './components/ProfileSettingsView';
@@ -18,6 +19,7 @@ import {
   saveAppData,
   updateProfile,
 } from './engine/storage';
+import { usePwaInstall } from './hooks/usePwaInstall';
 import type { AppData, ChallengeRecord, RunSummary, Scenario, TwinProfile } from './types/game';
 
 interface DuelSession {
@@ -48,10 +50,12 @@ export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('missions');
   const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
   const [duel, setDuel] = useState<DuelSession | null>(null);
+  const [showInstallModal, setShowInstallModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
   );
+  const pwaInstall = usePwaInstall();
 
   const activeProfile = getActiveProfile(appData);
 
@@ -64,6 +68,11 @@ export function App() {
   useEffect(() => {
     saveAppData(appData);
   }, [appData]);
+
+  // Scroll to top cleanly when switching views
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [showPicker, activeTab, activeScenario, duel?.stage]);
 
   // Online/offline detection
   useEffect(() => {
@@ -307,9 +316,20 @@ export function App() {
       <div className="app-shell">
         <ProfilePicker
           profiles={appData.profiles}
+          isInstalled={pwaInstall.isInstalled}
+          onOpenInstall={() => setShowInstallModal(true)}
           onSelectProfile={handleSelectProfile}
           onUpdateProfile={handleUpdateProfile}
         />
+        {showInstallModal && (
+          <InstallModal
+            platform={pwaInstall.platform}
+            isIosNonSafari={pwaInstall.isIosNonSafari}
+            canNativeInstall={pwaInstall.canNativeInstall}
+            onTriggerNativeInstall={pwaInstall.triggerNativeInstall}
+            onClose={() => setShowInstallModal(false)}
+          />
+        )}
       </div>
     );
   }
@@ -321,6 +341,8 @@ export function App() {
           profile={activeProfile}
           scenarios={ALL_SCENARIOS}
           isOffline={isOffline}
+          isInstalled={pwaInstall.isInstalled}
+          onOpenInstall={() => setShowInstallModal(true)}
           onStartScenario={(s) => setActiveScenario(s)}
           onSwitchProfile={() => setShowPicker(true)}
         />
@@ -343,6 +365,8 @@ export function App() {
         <ProfileSettingsView
           profile={activeProfile}
           appData={appData}
+          isInstalled={pwaInstall.isInstalled}
+          onOpenInstall={() => setShowInstallModal(true)}
           onUpdateProfile={handleUpdateProfile}
           onImportData={(next) => setAppData(next)}
           onResetProfile={(id) => setAppData((prev) => resetProfileProgress(prev, id))}
@@ -352,6 +376,16 @@ export function App() {
       )}
 
       <BottomNav activeTab={activeTab} onChangeTab={setActiveTab} />
+
+      {showInstallModal && (
+        <InstallModal
+          platform={pwaInstall.platform}
+          isIosNonSafari={pwaInstall.isIosNonSafari}
+          canNativeInstall={pwaInstall.canNativeInstall}
+          onTriggerNativeInstall={pwaInstall.triggerNativeInstall}
+          onClose={() => setShowInstallModal(false)}
+        />
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

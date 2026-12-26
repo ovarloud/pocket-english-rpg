@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getProfileTotals } from '../engine/storage';
 import type { Level, Scenario, TwinProfile } from '../types/game';
 import { AvatarBadge } from './AvatarBadge';
-import { StarIcon } from './Icons';
+import { DownloadIcon, StarIcon } from './Icons';
 import { SceneIllustration } from './SceneIllustration';
 
 type FilterValue = 'ALL' | Level;
@@ -11,12 +11,16 @@ export function ScenarioList({
   profile,
   scenarios,
   isOffline,
+  isInstalled,
+  onOpenInstall,
   onStartScenario,
   onSwitchProfile,
 }: {
   profile: TwinProfile;
   scenarios: Scenario[];
   isOffline: boolean;
+  isInstalled: boolean;
+  onOpenInstall: () => void;
   onStartScenario: (scenario: Scenario) => void;
   onSwitchProfile: () => void;
 }) {
@@ -43,12 +47,25 @@ export function ScenarioList({
           </span>
         </button>
 
-        <div className="offline-chip" aria-live="polite">
-          <span
-            className="offline-dot"
-            style={{ background: isOffline ? '#d97706' : '#16a34a' }}
-          />
-          <span>{isOffline ? 'Mode hors-ligne' : 'Prêt hors-ligne'}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          {!isInstalled && (
+            <button
+              type="button"
+              id="header-install-btn"
+              className="header-install-btn"
+              onClick={onOpenInstall}
+            >
+              <DownloadIcon size={14} />
+              <span>Installer</span>
+            </button>
+          )}
+          <div className="offline-chip" aria-live="polite" title={isOffline ? 'Mode hors-ligne' : 'Prêt hors-ligne'}>
+            <span
+              className="offline-dot"
+              style={{ background: isOffline ? '#d97706' : '#16a34a' }}
+            />
+            <span>{isOffline ? 'Hors-ligne' : 'Local'}</span>
+          </div>
         </div>
       </header>
 
